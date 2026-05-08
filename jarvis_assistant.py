@@ -41,11 +41,11 @@ if platform.system() == 'Windows':
 
 VERSION = '2.0.0'
 OMNIROUTE_URL = 'http://localhost:20128/v1'
-AUTH_TOKEN = 'sk-9bbd05320a0d5052-89a981-a336bbbc'
+AUTH_TOKEN = ''  # Loaded from .env via global statement in main()
 MODEL = 'kr/claude-haiku-4.5'
 
 # WeatherAPI
-WEATHER_API_KEY = '2cd10ba382484cd38a6165533260605'
+WEATHER_API_KEY = ''  # Loaded from .env via global statement in main()
 SIMFEROPOL_COORDS = '44.95,34.1'
 
 # Google Calendar
