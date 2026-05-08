@@ -606,6 +606,66 @@ class JarvisAssistant:
                             print(f"\n[Jarvis] Неизвестная модель: {arg}")
                     continue
 
+                # Прямые команды погоды (без AI)
+                user_lower = user_input.lower()
+
+                # Текущая погода: "какая сейчас погода", "какая погода сейчас"
+                if any(pattern in user_lower for pattern in ['какая сейчас погода', 'какая погода сейчас']):
+                    result = self.weather.get_weather()
+                    print(f"\n[Jarvis] Сэр, {result}")
+                    continue
+
+                # Погода на сегодня: "какая сегодня погода", "какая погода сегодня"
+                if any(pattern in user_lower for pattern in ['какая сегодня погода', 'какая погода сегодня']):
+                    forecast = self.weather.get_forecast(1)
+                    lines = forecast.split('\n')
+                    if lines and not lines[0].startswith('Ошибка'):
+                        print(f"\n[Jarvis] Сэр, сегодня: {lines[0]}")
+                    else:
+                        print(f"\n[Jarvis] {forecast}")
+                    continue
+
+                # Погода на завтра: "какая погода завтра", "какая завтра погода", "какая погода будет завтра", "какая завтра будет погода"
+                if any(pattern in user_lower for pattern in ['какая погода завтра', 'какая завтра погода', 'какая погода будет завтра', 'какая завтра будет погода']):
+                    forecast = self.weather.get_forecast(2)
+                    lines = forecast.split('\n')
+                    if len(lines) >= 2 and not lines[0].startswith('Ошибка'):
+                        print(f"\n[Jarvis] Сэр, завтра: {lines[1]}")
+                    else:
+                        print(f"\n[Jarvis] {forecast}")
+                    continue
+
+                # Погода в конкретное время сегодня: "какая погода будет в 14:00", "какая погода будет в 14 00"
+                import re
+                time_today_match = re.search(r'какая погода будет в (\d{1,2})[:\s](\d{2})', user_lower)
+                if time_today_match and 'завтра' not in user_lower:
+                    hour = int(time_today_match.group(1))
+                    minute = int(time_today_match.group(2))
+                    hourly = self.weather.get_hourly_forecast(0)
+                    # Parse hourly forecast for specific time
+                    target_time = f"{hour:02d}:{minute:02d}"
+                    for line in hourly.split('\n'):
+                        if target_time in line:
+                            print(f"\n[Jarvis] Сэр, сегодня в {target_time}: {line.split(': ', 1)[1] if ': ' in line else line}")
+                            break
+                    else:
+                        print(f"\n[Jarvis] Сэр, данных для {target_time} нет в прогнозе.")
+                    continue
+
+                # Погода в конкретное время завтра: "какая погода будет завтра в 14:00", "какая погода завтра будет в 14 00"
+                time_tomorrow_match = re.search(r'какая погода (?:будет )?завтра(?: будет)? в (\d{1,2})[:\s](\d{2})', user_lower)
+                if time_tomorrow_match:
+                    hour = int(time_tomorrow_match.group(1))
+                    minute = int(time_tomorrow_match.group(2))
+                    hourly = self.weather.get_hourly_forecast(1)
+                    target_time = f"{hour:02d}:{minute:02d}"
+                    for line in hourly.split('\n'):
+                        if target_time in line:
+                            print(f"\n[Jarvis] Сэр, завтра в {target_time}: {line.split(': ', 1)[1] if ': ' in line else line}")
+                            break
+                    else:
+                        print(f"\n[Jarvis] Сэр, данных для {target_time} нет в прогнозе.")
+                    continue
 
                 # Подготовка контекста для Клода
                 context_info = f"\n[System Info - {datetime.now().strftime('%Y-%m-%d %H:%M')}]:"
