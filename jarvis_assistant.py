@@ -14,7 +14,6 @@ import requests
 import json
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
 from dotenv import load_dotenv
 
 # Office библиотеки
@@ -440,8 +439,9 @@ class CalendarManager:
             for event in events:
                 start = event['start'].get('dateTime', event['start'].get('date'))
                 start_dt = datetime.fromisoformat(start.replace('Z', '+00:00'))
-                # Convert UTC to local timezone (Moscow UTC+3)
-                local_dt = start_dt.astimezone(ZoneInfo('Europe/Moscow'))
+                # Convert UTC to Moscow time (UTC+3)
+                moscow_tz = timezone(timedelta(hours=3))
+                local_dt = start_dt.astimezone(moscow_tz)
                 formatted_date = local_dt.strftime('%d.%m.%Y %H:%M')
                 summary = event.get('summary', 'Без названия')
                 result.append(f"{formatted_date} - {summary}")
