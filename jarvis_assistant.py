@@ -342,7 +342,7 @@ class WeatherManager:
                 max_temp = day['day']['maxtemp_c']
                 min_temp = day['day']['mintemp_c']
                 condition = day['day']['condition']['text']
-                result.append(f"{date}: {min_temp}°C...{max_temp}°C, {condition}")
+                result.append(f"{min_temp}°C-{max_temp}°C, {condition}")
 
             return '\n'.join(result)
         except Exception as e:
