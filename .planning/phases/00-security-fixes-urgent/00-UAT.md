@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 00-security-fixes-urgent
 source: [01-SUMMARY.md, 02-SUMMARY.md, 03-SUMMARY.md]
 started: 2026-05-08T21:48:03Z
@@ -58,7 +58,11 @@ blocked: 0
   reason: "User reported: AI ignoring Jarvis personality from SYSTEM_PROMPT. Responds as 'Kiro' instead of 'Jarvis', doesn't use 'Сэр' greeting"
   severity: major
   test: 2
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "OmniRoute proxy overrides system prompt with Claude Code identity. SYSTEM_PROMPT correctly defined (jarvis_assistant.py:57-89) and sent in API payload (line 730), but proxy injects its own system prompt that takes precedence."
+  artifacts:
+    - path: "jarvis_assistant.py"
+      issue: "SYSTEM_PROMPT sent but overridden by proxy"
+  missing:
+    - "Configure OmniRoute to pass through custom system prompts without override"
+    - "Or switch to direct Anthropic API endpoint instead of OmniRoute proxy"
   debug_session: ""
