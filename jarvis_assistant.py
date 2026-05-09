@@ -12,8 +12,10 @@ import sys
 import platform
 import requests
 import json
+import re
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from dotenv import load_dotenv
 
 # Office библиотеки
@@ -42,7 +44,6 @@ if platform.system() == 'Windows':
 VERSION = '2.0.0'
 OMNIROUTE_URL = 'http://localhost:20128/v1'
 AUTH_TOKEN = ''  # Loaded from .env via global statement in main()
-MODEL = 'kr/claude-haiku-4.5'
 
 # WeatherAPI
 WEATHER_API_KEY = ''  # Loaded from .env via global statement in main()
@@ -218,7 +219,7 @@ class OfficeManager:
                     try:
                         if len(str(cell.value)) > max_length:
                             max_length = len(str(cell.value))
-                    except:
+                    except Exception:
                         pass
                 adjusted_width = min(max_length + 2, 50)
                 ws.column_dimensions[column_letter].width = adjusted_width
@@ -439,8 +440,8 @@ class CalendarManager:
             for event in events:
                 start = event['start'].get('dateTime', event['start'].get('date'))
                 start_dt = datetime.fromisoformat(start.replace('Z', '+00:00'))
-                # Convert UTC to Moscow time (UTC+3)
-                moscow_tz = timezone(timedelta(hours=3))
+                # Convert to Moscow time using ZoneInfo
+                moscow_tz = ZoneInfo('Europe/Moscow')
                 local_dt = start_dt.astimezone(moscow_tz)
                 formatted_date = local_dt.strftime('%d.%m.%Y %H:%M')
                 summary = event.get('summary', 'Без названия')
@@ -547,7 +548,9 @@ class JarvisAssistant:
 
     def __init__(self):
         self.conversation_history = []
+        self.max_history_length = 50  # Limit conversation history
         self.running = True
+        self.model = 'kr/claude-haiku-4.5'  # Instance variable instead of global
         self.office = OfficeManager()
         self.weather = WeatherManager()
         self.calendar = CalendarManager()
@@ -591,17 +594,16 @@ class JarvisAssistant:
                         print("\n[Jarvis] Доступные модели:")
                         for i, m in enumerate(models, 1):
                             print(f"  {i}. {m}")
-                        global MODEL
-                        print(f"Текущая модель: {MODEL}")
+                        print(f"Текущая модель: {self.model}")
                         print("Для переключения введите: /model <номер или название>")
                     else:
                         arg = parts[1].strip()
                         if arg.isdigit() and 1 <= int(arg) <= len(models):
-                            MODEL = models[int(arg)-1]
-                            print(f"\n[Jarvis] Модель переключена на: {MODEL}")
+                            self.model = models[int(arg)-1]
+                            print(f"\n[Jarvis] Модель переключена на: {self.model}")
                         elif arg in models:
-                            MODEL = arg
-                            print(f"\n[Jarvis] Модель переключена на: {MODEL}")
+                            self.model = arg
+                            print(f"\n[Jarvis] Модель переключена на: {self.model}")
                         else:
                             print(f"\n[Jarvis] Неизвестная модель: {arg}")
                     continue
@@ -636,7 +638,6 @@ class JarvisAssistant:
                     continue
 
                 # Погода в конкретное время сегодня: "какая погода будет в 14:00", "какая погода будет в 14 00"
-                import re
                 time_today_match = re.search(r'какая погода будет в (\d{1,2})[:\s](\d{2})', user_lower)
                 if time_today_match and 'завтра' not in user_lower:
                     hour = int(time_today_match.group(1))
@@ -700,7 +701,7 @@ class JarvisAssistant:
         print(f"JARVIS v{VERSION} - AI Assistant")
         print("=" * 60)
         print("\nПодключение к OmniRoute...")
-        print(f"Модель: {MODEL}")
+        print(f"Модель: {self.model}")
         print(f"API: {OMNIROUTE_URL}")
         print("\nКоманды:")
         print("  clear  - Очистить историю диалога")
@@ -724,9 +725,14 @@ class JarvisAssistant:
                 "content": user_message
             })
 
+            # Ограничиваем размер истории (sliding window)
+            if len(self.conversation_history) > self.max_history_length:
+                # Сохраняем последние max_history_length сообщений
+                self.conversation_history = self.conversation_history[-self.max_history_length:]
+
             # Формируем запрос
             payload = {
-                "model": MODEL,
+                "model": self.model,
                 "system": SYSTEM_PROMPT,
                 "messages": self.conversation_history,
                 "max_tokens": 4096,
@@ -881,16 +887,16 @@ class JarvisAssistant:
                 data_match = re.search(r'DATA:\s*(\[.+?\])', block, re.DOTALL)
                 if data_match:
                     try:
-                        tool_data['data'] = eval(data_match.group(1).strip())
-                    except:
+                        tool_data['data'] = json.loads(data_match.group(1).strip())
+                    except Exception:
                         pass
 
                 # Извлекаем SLIDES
                 slides_match = re.search(r'SLIDES:\s*(\[.+?\])', block, re.DOTALL)
                 if slides_match:
                     try:
-                        tool_data['slides'] = eval(slides_match.group(1).strip())
-                    except:
+                        tool_data['slides'] = json.loads(slides_match.group(1).strip())
+                    except Exception:
                         pass
 
                 if tool_data.get('tool'):
@@ -944,22 +950,12 @@ class JarvisAssistant:
             if start:
                 result = self.calendar.add_event(summary, start, duration)
                 print(f"\n[Система] {result}")
-                # Добавляем подтверждение в историю для Jarvis
-                self.conversation_history.append({
-                    "role": "user",
-                    "content": f"[SYSTEM] Событие '{summary}' успешно добавлено в календарь. Подтверди пользователю."
-                })
 
         elif tool == 'delete_calendar_event':
             summary = tool_data.get('summary', '')
             if summary:
                 result = self.calendar.delete_event(summary)
                 print(f"\n[Система] {result}")
-                # Добавляем подтверждение в историю для Jarvis
-                self.conversation_history.append({
-                    "role": "user",
-                    "content": f"[SYSTEM] Событие удалено. Подтверди пользователю."
-                })
 
         elif tool == 'update_calendar_event':
             summary = tool_data.get('summary', '')
@@ -970,11 +966,6 @@ class JarvisAssistant:
             if summary:
                 result = self.calendar.update_event(summary, new_summary, new_start, new_duration)
                 print(f"\n[Система] {result}")
-                # Добавляем подтверждение в историю для Jarvis
-                self.conversation_history.append({
-                    "role": "user",
-                    "content": f"[SYSTEM] Событие обновлено. Подтверди пользователю."
-                })
 
 # ============================================================================
 # ТОЧКА ВХОДА
@@ -983,6 +974,13 @@ class JarvisAssistant:
 def main():
     """Главная функция"""
     # Загрузка переменных окружения из .env
+    if not os.path.exists('.env'):
+        print("[Ошибка конфигурации] Файл .env не найден.")
+        print("Создайте файл .env на основе .env.example с необходимыми ключами:")
+        print("  OMNIROUTE_TOKEN=your_token_here")
+        print("  WEATHER_API_KEY=your_key_here")
+        sys.exit(1)
+
     load_dotenv()
 
     # Валидация обязательных ключей
@@ -990,8 +988,8 @@ def main():
     missing_keys = [key for key in required_keys if not os.getenv(key)]
 
     if missing_keys:
-        print(f"[Ошибка конфигурации] Отсутствуют обязательные ключи: {', '.join(missing_keys)}")
-        print("Создайте файл .env на основе .env.example")
+        print(f"[Ошибка конфигурации] Отсутствуют обязательные ключи в .env: {', '.join(missing_keys)}")
+        print("Добавьте недостающие ключи в файл .env")
         sys.exit(1)
 
     # Загрузка секретов в глобальные константы
