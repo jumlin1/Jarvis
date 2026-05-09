@@ -1,0 +1,28 @@
+# Конфигурация и секреты
+config.json
+credentials.json
+token.json
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Рабочие директории
+jarvis_workspace/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

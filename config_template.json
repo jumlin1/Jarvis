@@ -1,0 +1,13 @@
+{
+  "google_calendar": {
+    "credentials_file": "credentials.json",
+    "token_file": "token.json"
+  },
+  "search": {
+    "api_key": "YOUR_SEARCH_API_KEY_HERE",
+    "search_engine_id": "YOUR_SEARCH_ENGINE_ID_HERE"
+  },
+  "system": {
+    "default_directory": "./jarvis_workspace"
+  }
+}
