@@ -1,9 +1,9 @@
 'use client';
 
-import { JarvisSphere } from '@/components/JarvisSphere';
-import { PromptBox } from '@/components/PromptBox';
-import { SystemStatus } from '@/components/SystemStatus';
-import { useJarvisSocket } from '@/hooks/useJarvisSocket';
+import { JarvisSphere } from '@/src/components/JarvisSphere';
+import { PromptBox } from '@/src/components/PromptBox';
+import { SystemStatus } from '@/src/components/SystemStatus';
+import { useJarvisSocket } from '@/src/hooks/useJarvisSocket';
 
 export default function Home() {
   const { messages, connectionStatus, sendMessage } = useJarvisSocket();
