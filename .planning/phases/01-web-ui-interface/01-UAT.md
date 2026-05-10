@@ -1,9 +1,9 @@
 ---
-status: complete
+status: diagnosed
 phase: 01-web-ui-interface
 source: [01-SUMMARY.md]
 started: 2026-05-10T19:17:46Z
-updated: 2026-05-10T19:47:11Z
+updated: 2026-05-10T19:47:41Z
 ---
 
 ## Current Test
@@ -68,7 +68,10 @@ blocked: 0
   reason: "User reported: нет, я не могу ничего ввести"
   severity: blocker
   test: 5
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "PromptBox disabled when connectionStatus !== 'connected' (page.tsx:80). Without backend, always disabled. Should allow input regardless of connection status."
+  artifacts:
+    - path: "frontend/app/page.tsx"
+      issue: "Line 80: disabled={connectionStatus !== 'connected'} blocks input when backend offline"
+  missing:
+    - "Remove disabled prop or change logic to allow input without backend connection"
   debug_session: ""
