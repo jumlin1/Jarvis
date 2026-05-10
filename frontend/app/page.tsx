@@ -1,0 +1,81 @@
+'use client';
+
+import { JarvisSphere } from '@/components/JarvisSphere';
+import { PromptBox } from '@/components/PromptBox';
+import { useJarvisSocket } from '@/hooks/useJarvisSocket';
+
+export default function Home() {
+  const { messages, connectionStatus, sendMessage } = useJarvisSocket();
+
+  const handleSubmit = (message: string) => {
+    sendMessage(message);
+  };
+
+  return (
+    <main className="relative w-screen h-screen overflow-hidden bg-gradient-to-br from-background via-background to-primary/10">
+      {/* Connection Status Indicator */}
+      <div className="absolute top-4 right-4 z-10">
+        <div className="glass px-4 py-2 rounded-full text-sm">
+          <span className={`inline-block w-2 h-2 rounded-full mr-2 ${
+            connectionStatus === 'connected' ? 'bg-green-500' :
+            connectionStatus === 'connecting' ? 'bg-yellow-500' :
+            connectionStatus === 'error' ? 'bg-red-500' :
+            'bg-gray-500'
+          }`} />
+          {connectionStatus === 'connected' ? 'Подключено' :
+           connectionStatus === 'connecting' ? 'Подключение...' :
+           connectionStatus === 'error' ? 'Ошибка' :
+           'Отключено'}
+        </div>
+      </div>
+
+      {/* Main Layout */}
+      <div className="flex flex-col h-full">
+        {/* Sphere Container */}
+        <div className="flex-1 flex items-center justify-center">
+          <div className="w-[400px] h-[400px]">
+            <JarvisSphere
+              status={connectionStatus === 'connected' ? 'idle' : 'thinking'}
+            />
+          </div>
+        </div>
+
+        {/* Chat Messages */}
+        <div className="flex-1 overflow-y-auto px-8 pb-4">
+          <div className="max-w-3xl mx-auto space-y-4">
+            {messages.length === 0 ? (
+              <div className="text-center text-text/50 py-8">
+                <p className="text-lg">Привет! Я Jarvis.</p>
+                <p className="text-sm mt-2">Чем могу помочь?</p>
+              </div>
+            ) : (
+              messages.map((msg, idx) => (
+                <div
+                  key={idx}
+                  className={`glass rounded-lg p-4 ${
+                    msg.type === 'command' ? 'ml-auto max-w-[80%]' : 'mr-auto max-w-[80%]'
+                  }`}
+                >
+                  <div className="text-sm text-text/70 mb-1">
+                    {msg.type === 'command' ? 'Вы' : 'Jarvis'}
+                  </div>
+                  <div className="text-text">{msg.content}</div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Prompt Box */}
+        <div className="px-8 pb-8">
+          <div className="max-w-3xl mx-auto">
+            <PromptBox
+              onSubmit={handleSubmit}
+              disabled={connectionStatus !== 'connected'}
+            />
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
