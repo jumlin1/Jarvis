@@ -17,7 +17,7 @@ const config: Config = {
         text: "#164E63",
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
       spacing: {
         xs: "0.25rem", // 4px
