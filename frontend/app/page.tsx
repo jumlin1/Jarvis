@@ -2,6 +2,7 @@
 
 import { JarvisSphere } from '@/components/JarvisSphere';
 import { PromptBox } from '@/components/PromptBox';
+import { SystemStatus } from '@/components/SystemStatus';
 import { useJarvisSocket } from '@/hooks/useJarvisSocket';
 
 export default function Home() {
@@ -27,6 +28,11 @@ export default function Home() {
            connectionStatus === 'error' ? 'Ошибка' :
            'Отключено'}
         </div>
+      </div>
+
+      {/* System Status Widget */}
+      <div className="absolute top-4 left-4 z-10 w-64">
+        <SystemStatus />
       </div>
 
       {/* Main Layout */}
