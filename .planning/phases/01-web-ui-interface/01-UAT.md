@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: complete
 phase: 01-web-ui-interface
 source: [01-SUMMARY.md]
 started: 2026-05-10T19:17:46Z
-updated: 2026-05-10T19:47:41Z
+updated: 2026-05-10T20:04:45Z
 ---
 
 ## Current Test
@@ -30,19 +30,15 @@ result: pass
 
 ### 5. AI Prompt Box
 expected: Внизу страницы prompt box с glassmorphism стилем. Можно вводить текст, textarea автоматически расширяется при многострочном вводе. Enter отправляет сообщение, Shift+Enter — новая строка. Кнопка Send справа
-result: issue
-reported: "нет, я не могу ничего ввести"
-severity: blocker
+result: pass
 
 ### 6. Chat Message Display
 expected: После отправки сообщения через prompt box, сообщение появляется в chat area (между сферой и prompt box). Сообщения пользователя справа, ответы Jarvis слева. Glassmorphism стиль для message bubbles
-result: skipped
-reason: "не могу проверить, не работает ввод"
+result: pass
 
 ### 7. WebSocket Echo Response
 expected: Отправить сообщение "test". Backend должен вернуть echo: "Received: test". Ответ появляется в chat area как сообщение от Jarvis
-result: skipped
-reason: "prompt box не работает"
+result: pass
 
 ### 8. System Status Widget
 expected: В левом верхнем углу виджет с CPU и RAM метриками. Прогресс-бары обновляются каждые 2 секунды (mock data — случайные значения 0-100%). Glassmorphism стиль
@@ -55,23 +51,12 @@ result: pass
 ## Summary
 
 total: 9
-passed: 6
-issues: 1
+passed: 9
+issues: 0
 pending: 0
-skipped: 2
+skipped: 0
 blocked: 0
 
 ## Gaps
 
-- truth: "Можно вводить текст в prompt box"
-  status: failed
-  reason: "User reported: нет, я не могу ничего ввести"
-  severity: blocker
-  test: 5
-  root_cause: "PromptBox disabled when connectionStatus !== 'connected' (page.tsx:80). Without backend, always disabled. Should allow input regardless of connection status."
-  artifacts:
-    - path: "frontend/app/page.tsx"
-      issue: "Line 80: disabled={connectionStatus !== 'connected'} blocks input when backend offline"
-  missing:
-    - "Remove disabled prop or change logic to allow input without backend connection"
-  debug_session: ""
+[none]

@@ -6,50 +6,30 @@
 
 ## Functional Requirements
 
-### FR-1: Web Search Integration
+### FR-1: Web UI Interface
 
 **Priority:** High (v1)
-**Owner:** SearchManager
+**Owner:** UIManager
 
-#### FR-1.1: Automatic Search Trigger
-- **Description:** AI automatically searches web when it lacks knowledge to answer user question
+#### FR-1.1: Visual Chat Interface
+- **Description:** Provide a chat interface for interacting with Jarvis
 - **Acceptance Criteria:**
-  - [ ] AI detects knowledge gap (e.g., current events, technical details beyond training)
-  - [ ] AI calls `web_search` tool with refined query
-  - [ ] Search executes without explicit user command
-- **Example:** User asks "какие новости в Крыму сегодня?" → AI searches automatically
+  - [ ] User can send text commands
+  - [ ] AI responses are displayed with markdown support
+  - [ ] Conversation history is visible
+- **Rationale:** Replacing CLI with a more user-friendly interface
 
-#### FR-1.2: Explicit Search Command
-- **Description:** User can explicitly request web search
+#### FR-1.2: System State Display
+- **Description:** Display current state of PC and background tasks
 - **Acceptance Criteria:**
-  - [ ] User says "найди информацию о X" → AI searches
-  - [ ] User says "поищи в интернете X" → AI searches
-  - [ ] AI confirms search execution ("Ищу информацию о X...")
-- **Example:** "найди туториал по Python asyncio"
+  - [ ] Show currently active processes/windows
+  - [ ] Display any running background tasks
 
-#### FR-1.3: Search Result Synthesis
-- **Description:** AI synthesizes answer from multiple search results
+#### FR-1.3: Real-time Communication
+- **Description:** Fast and responsive communication between frontend and backend
 - **Acceptance Criteria:**
-  - [ ] Fetches top 5-10 results
-  - [ ] Extracts relevant information
-  - [ ] Provides coherent answer in Russian
-  - [ ] Cites sources with URLs
-- **Example Output:**
-  ```
-  Asyncio — это библиотека для асинхронного программирования в Python...
-  
-  Источники:
-  - [Real Python: Async IO in Python](https://realpython.com/async-io-python/)
-  - [Python Docs: asyncio](https://docs.python.org/3/library/asyncio.html)
-  ```
-
-#### FR-1.4: Search Result Caching
-- **Description:** Cache search results to reduce API calls
-- **Acceptance Criteria:**
-  - [ ] Same query within 15 minutes returns cached results
-  - [ ] Cache stores up to 100 recent queries
-  - [ ] Cache invalidates after 15-30 minutes
-- **Rationale:** Avoid rate limiting, improve response time
+  - [ ] Use REST or WebSockets to communicate with python backend
+  - [ ] Minimal latency in displaying AI messages
 
 ### FR-2: PC Control - Program Launching
 
@@ -414,7 +394,6 @@
 ### Deferred to v2+
 - Voice interface (speech-to-text, text-to-speech)
 - Telegram bot integration
-- Web UI interface
 - Advanced PC control (UI element interaction, screen understanding)
 - Multi-user support
 - Mobile app

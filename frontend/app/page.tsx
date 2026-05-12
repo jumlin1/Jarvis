@@ -1,19 +1,22 @@
 'use client';
 
-import { JarvisSphere } from '@/src/components/JarvisSphere';
-import { PromptBox } from '@/src/components/PromptBox';
+import { useState } from 'react';
+import { VoicePoweredOrb } from '@/components/ui/voice-powered-orb';
+import { PromptInputBox } from '@/components/ui/ai-prompt-box';
 import { SystemStatus } from '@/src/components/SystemStatus';
 import { useJarvisSocket } from '@/src/hooks/useJarvisSocket';
 
 export default function Home() {
   const { messages, connectionStatus, sendMessage } = useJarvisSocket();
+  const [isVoiceMode, setIsVoiceMode] = useState(false);
 
-  const handleSubmit = (message: string) => {
+  const handleSubmit = (message: string, files?: File[]) => {
+    // Currently only sending text message
     sendMessage(message);
   };
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-gradient-to-br from-background via-background to-primary/10">
+    <main className="relative w-screen h-screen overflow-hidden bg-background">
       {/* Connection Status Indicator */}
       <div className="absolute top-4 right-4 z-10">
         <div className="glass px-4 py-2 rounded-full text-sm">
@@ -37,47 +40,54 @@ export default function Home() {
 
       {/* Main Layout */}
       <div className="flex flex-col h-full">
-        {/* Sphere Container */}
-        <div className="flex-1 flex items-center justify-center">
-          <div className="w-[400px] h-[400px]">
-            <JarvisSphere
-              status={connectionStatus === 'connected' ? 'idle' : 'thinking'}
-            />
-          </div>
-        </div>
-
-        {/* Chat Messages */}
-        <div className="flex-1 overflow-y-auto px-8 pb-4">
-          <div className="max-w-3xl mx-auto space-y-4">
-            {messages.length === 0 ? (
-              <div className="text-center text-text/50 py-8">
-                <p className="text-lg">Привет! Я Jarvis.</p>
-                <p className="text-sm mt-2">Чем могу помочь?</p>
+        {/* Dynamic Content Area: Sphere OR Chat */}
+        <div className="flex-1 overflow-hidden flex flex-col pt-20">
+          {isVoiceMode ? (
+            /* Voice Mode: Sphere Container */
+            <div className="flex-1 flex items-center justify-center animate-in fade-in zoom-in duration-500">
+              <div className="w-[500px] h-[500px]">
+                <VoicePoweredOrb
+                  enableVoiceControl={true}
+                  hue={connectionStatus === 'connected' ? 0 : 200}
+                />
               </div>
-            ) : (
-              messages.map((msg, idx) => (
-                <div
-                  key={idx}
-                  className={`glass rounded-lg p-4 ${
-                    msg.type === 'command' ? 'ml-auto max-w-[80%]' : 'mr-auto max-w-[80%]'
-                  }`}
-                >
-                  <div className="text-sm text-text/70 mb-1">
-                    {msg.type === 'command' ? 'Вы' : 'Jarvis'}
+            </div>
+          ) : (
+            /* Text Mode: Chat Messages */
+            <div className="flex-1 overflow-y-auto px-8 pb-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+              <div className="max-w-3xl mx-auto space-y-4">
+                {messages.length === 0 ? (
+                  <div className="text-center text-text/50 py-8">
+                    <p className="text-lg">Привет! Я Jarvis.</p>
+                    <p className="text-sm mt-2">Чем могу помочь?</p>
                   </div>
-                  <div className="text-text">{msg.content}</div>
-                </div>
-              ))
-            )}
-          </div>
+                ) : (
+                  messages.map((msg, idx) => (
+                    <div
+                      key={idx}
+                      className={`glass rounded-lg p-4 ${
+                        msg.type === 'command' ? 'ml-auto max-w-[80%]' : 'mr-auto max-w-[80%]'
+                      }`}
+                    >
+                      <div className="text-sm text-text/70 mb-1">
+                        {msg.type === 'command' ? 'Вы' : 'Jarvis'}
+                      </div>
+                      <div className="text-text">{msg.content}</div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Prompt Box */}
-        <div className="px-8 pb-8">
+        <div className="px-8 pb-8 pt-4">
           <div className="max-w-3xl mx-auto">
-            <PromptBox
-              onSubmit={handleSubmit}
-              disabled={connectionStatus !== 'connected'}
+            <PromptInputBox
+              onSend={handleSubmit}
+              onVoiceModeChange={(isVoice) => setIsVoiceMode(isVoice)}
+              placeholder="Введите команду или нажмите микрофон..."
             />
           </div>
         </div>

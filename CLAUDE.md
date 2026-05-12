@@ -257,3 +257,15 @@ This project uses Get Shit Done (GSD) workflow for structured development:
 **AI personality:** "Jarvis" — technical, concise, slightly sarcastic, addresses user as "Сэр" or "Мэм"
 
 **CAVEMAN MODE:** AI responses follow terse style (drop articles, filler, pleasantries). See SYSTEM_PROMPT lines 66-79 for details.
+
+## Obsidian Knowledge Vault
+Хранилище знаний: D:\Obsidian_Memory\Jarvis
+### При старте сессии
+Прочитай 00-home/index.md и текущие приоритеты.md.
+Если задача касается модуля — прочитай заметку из knowledge/.
+### При завершении (пользователь: "сохрани сессию")
+1. Создай заметку в sessions/ с датой
+2. Обнови текущие приоритеты.md
+3. Если решение — создай в knowledge/decisions/
+4. Если баг — создай в knowledge/debugging/
+5. Обнови index.md если новые заметки

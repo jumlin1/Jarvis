@@ -50,14 +50,14 @@ export function SystemStatus() {
       <div className="space-y-1">
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-2">
-            <HardDrive size={16} className="text-secondary" />
+            <HardDrive size={16} className="text-white" />
             <span className="text-text/80">RAM</span>
           </div>
           <span className="text-text font-medium">{stats.memory.toFixed(1)}%</span>
         </div>
         <div className="w-full h-1.5 bg-text/10 rounded-full overflow-hidden">
           <div
-            className="h-full bg-secondary transition-all duration-300"
+            className="h-full bg-white transition-all duration-300"
             style={{ width: `${stats.memory}%` }}
           />
         </div>
