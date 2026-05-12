@@ -15,6 +15,10 @@ export default function Home() {
     sendMessage(message);
   };
 
+  const handleVoiceModeToggle = (enabled: boolean) => {
+    setIsVoiceMode(enabled);
+  };
+
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-background">
       {/* Connection Status Indicator */}
@@ -86,6 +90,7 @@ export default function Home() {
             <PromptBox
               onSubmit={handleSubmit}
               disabled={connectionStatus !== 'connected'}
+              onVoiceModeToggle={handleVoiceModeToggle}
             />
           </div>
         </div>
