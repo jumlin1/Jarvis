@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { VoicePoweredOrb } from '@/components/ui/voice-powered-orb';
-import { PromptInputBox } from '@/components/ui/ai-prompt-box';
+import { JarvisSphere } from '@/src/components/JarvisSphere';
+import { PromptBox } from '@/src/components/PromptBox';
 import { SystemStatus } from '@/src/components/SystemStatus';
 import { useJarvisSocket } from '@/src/hooks/useJarvisSocket';
 
@@ -46,9 +46,8 @@ export default function Home() {
             /* Voice Mode: Sphere Container */
             <div className="flex-1 flex items-center justify-center animate-in fade-in zoom-in duration-500">
               <div className="w-[500px] h-[500px]">
-                <VoicePoweredOrb
-                  enableVoiceControl={true}
-                  hue={connectionStatus === 'connected' ? 0 : 200}
+                <JarvisSphere
+                  status={connectionStatus === 'connected' ? 'idle' : 'thinking'}
                 />
               </div>
             </div>
@@ -84,10 +83,9 @@ export default function Home() {
         {/* Prompt Box */}
         <div className="px-8 pb-8 pt-4">
           <div className="max-w-3xl mx-auto">
-            <PromptInputBox
-              onSend={handleSubmit}
-              onVoiceModeChange={(isVoice) => setIsVoiceMode(isVoice)}
-              placeholder="Введите команду или нажмите микрофон..."
+            <PromptBox
+              onSubmit={handleSubmit}
+              disabled={connectionStatus !== 'connected'}
             />
           </div>
         </div>
