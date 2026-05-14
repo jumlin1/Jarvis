@@ -2,25 +2,41 @@
 
 import { useEffect, useState } from 'react';
 import { Cpu, HardDrive } from 'lucide-react';
+import { invoke } from '@tauri-apps/api/core';
 
 interface SystemStats {
   cpu: number;
   memory: number;
-  timestamp: string;
 }
 
 export function SystemStatus() {
-  const [stats, setStats] = useState<SystemStats>({ cpu: 0, memory: 0, timestamp: '' });
+  const [stats, setStats] = useState<SystemStats>({ cpu: 0, memory: 0 });
 
   useEffect(() => {
-    // Mock system stats for now (will be replaced with real WebSocket data)
-    const interval = setInterval(() => {
+    const fetchStats = async () => {
+      // Check if running in Tauri
+      if (typeof window !== 'undefined' && '__TAURI__' in window) {
+        try {
+          const data = await invoke<SystemStats>('get_system_stats');
+          setStats(data);
+          return;
+        } catch (error) {
+          console.error('Failed to fetch system stats:', error);
+        }
+      }
+
+      // Fallback to mock data in browser
       setStats({
         cpu: Math.random() * 100,
         memory: Math.random() * 100,
-        timestamp: new Date().toISOString(),
       });
-    }, 2000);
+    };
+
+    // Fetch immediately
+    fetchStats();
+
+    // Update every 2 seconds
+    const interval = setInterval(fetchStats, 2000);
 
     return () => clearInterval(interval);
   }, []);
