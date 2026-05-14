@@ -111,9 +111,11 @@ export function useJarvisSocket(): UseJarvisSocketReturn {
             });
 
           } else {
-            // Other message types (status, etc)
-            const message: JarvisMessage = { ...data, id: `msg-${Date.now()}` };
-            setMessages((prev) => [...prev, message]);
+            // Other message types (status, etc) - skip 'command' type from backend echo
+            if (data.type !== 'command') {
+              const message: JarvisMessage = { ...data, id: `msg-${Date.now()}` };
+              setMessages((prev) => [...prev, message]);
+            }
           }
 
         } catch (error) {
