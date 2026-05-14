@@ -4,6 +4,7 @@ import uvicorn
 import json
 import asyncio
 from typing import Dict, List
+from jarvis_bridge import JarvisBridge
 
 app = FastAPI(title="Jarvis Backend")
 
@@ -16,8 +17,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Active WebSocket connections
-active_connections: List[WebSocket] = []
+# Active WebSocket connections with their bridges
+active_connections: Dict[WebSocket, JarvisBridge] = {}
 
 @app.get("/")
 async def root():
@@ -30,7 +31,12 @@ async def health():
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
-    active_connections.append(websocket)
+
+    # Create bridge instance for this connection
+    bridge = JarvisBridge()
+    active_connections[websocket] = bridge
+
+    print(f"[Backend] Client connected. Active connections: {len(active_connections)}", flush=True)
 
     try:
         while True:
@@ -38,21 +44,49 @@ async def websocket_endpoint(websocket: WebSocket):
             data = await websocket.receive_text()
             message = json.loads(data)
 
-            # Echo back for now (will integrate with jarvis_assistant.py later)
-            response = {
-                "type": "response",
-                "content": f"Received: {message.get('content', '')}",
-                "timestamp": message.get("timestamp")
-            }
+            msg_type = message.get('type')
+            content = message.get('content', '')
+            model = message.get('model')
 
-            await websocket.send_text(json.dumps(response))
+            print(f"[Backend] Received {msg_type}: {content[:50]}...", flush=True)
+
+            if msg_type == 'command':
+                # Update model if provided
+                if model:
+                    bridge.set_model(model)
+                    print(f"[Backend] Using model: {model}", flush=True)
+
+                # Process through Jarvis bridge
+                await bridge.process_message(content, websocket)
+
+            elif msg_type == 'clear':
+                # Clear conversation history
+                bridge.clear_history()
+                await websocket.send_json({
+                    "type": "status",
+                    "content": "История очищена",
+                    "timestamp": message.get("timestamp")
+                })
+
+            elif msg_type == 'set_model':
+                # Change AI model
+                model = message.get('model', 'antigravity/claude-sonnet-4-6')
+                bridge.set_model(model)
+                await websocket.send_json({
+                    "type": "status",
+                    "content": f"Модель изменена на {model}",
+                    "timestamp": message.get("timestamp")
+                })
 
     except WebSocketDisconnect:
-        active_connections.remove(websocket)
-    except Exception as e:
-        print(f"WebSocket error: {e}")
         if websocket in active_connections:
-            active_connections.remove(websocket)
+            del active_connections[websocket]
+        print(f"[Backend] Client disconnected. Active connections: {len(active_connections)}")
+
+    except Exception as e:
+        print(f"[Backend] WebSocket error: {e}")
+        if websocket in active_connections:
+            del active_connections[websocket]
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)
