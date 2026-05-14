@@ -1,22 +1,33 @@
 'use client';
 
-import { useState } from 'react';
-import { JarvisSphere } from '@/src/components/JarvisSphere';
-import { PromptBox } from '@/src/components/PromptBox';
+import { useState, useEffect, useRef } from 'react';
+import { VoicePoweredOrb } from '@/components/ui/voice-powered-orb';
+import { PromptInputBox } from '@/components/ui/ai-prompt-box';
 import { SystemStatus } from '@/src/components/SystemStatus';
 import { useJarvisSocket } from '@/src/hooks/useJarvisSocket';
+import ReactMarkdown from 'react-markdown';
 
 export default function Home() {
   const { messages, connectionStatus, sendMessage } = useJarvisSocket();
   const [isVoiceMode, setIsVoiceMode] = useState(false);
+  const [isMicEnabled, setIsMicEnabled] = useState(true);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const handleSubmit = (message: string, files?: File[]) => {
-    // Currently only sending text message
-    sendMessage(message);
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  const handleSubmit = (message: string, files?: File[], model?: string) => {
+    sendMessage(message, model);
   };
 
-  const handleVoiceModeToggle = (enabled: boolean) => {
+  const handleVoiceModeChange = (enabled: boolean) => {
     setIsVoiceMode(enabled);
+  };
+
+  const handleMicEnabledChange = (enabled: boolean) => {
+    setIsMicEnabled(enabled);
   };
 
   return (
@@ -50,14 +61,16 @@ export default function Home() {
             /* Voice Mode: Sphere Container */
             <div className="flex-1 flex items-center justify-center animate-in fade-in zoom-in duration-500">
               <div className="w-[500px] h-[500px]">
-                <JarvisSphere
-                  status={connectionStatus === 'connected' ? 'idle' : 'thinking'}
+                <VoicePoweredOrb
+                  enableVoiceControl={isMicEnabled}
+                  hue={connectionStatus === 'connected' ? 0 : 200}
+                  className="rounded-xl overflow-hidden"
                 />
               </div>
             </div>
           ) : (
             /* Text Mode: Chat Messages */
-            <div className="flex-1 overflow-y-auto px-8 pb-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+            <div className="flex-1 overflow-y-auto px-8 pb-4 animate-in fade-in slide-in-from-bottom-4 duration-300 scrollbar-hide">
               <div className="max-w-3xl mx-auto space-y-4">
                 {messages.length === 0 ? (
                   <div className="text-center text-text/50 py-8">
@@ -65,19 +78,24 @@ export default function Home() {
                     <p className="text-sm mt-2">Чем могу помочь?</p>
                   </div>
                 ) : (
-                  messages.map((msg, idx) => (
-                    <div
-                      key={idx}
-                      className={`glass rounded-lg p-4 ${
-                        msg.type === 'command' ? 'ml-auto max-w-[80%]' : 'mr-auto max-w-[80%]'
-                      }`}
-                    >
-                      <div className="text-sm text-text/70 mb-1">
-                        {msg.type === 'command' ? 'Вы' : 'Jarvis'}
+                  <>
+                    {messages.map((msg) => (
+                      <div
+                        key={msg.id || msg.timestamp || Math.random()}
+                        className={`glass rounded-lg p-4 ${
+                          msg.type === 'command' ? 'ml-auto max-w-[80%]' : 'mr-auto max-w-[80%]'
+                        }`}
+                      >
+                        <div className="text-sm text-text/70 mb-1">
+                          {msg.type === 'command' ? 'Вы' : 'Jarvis'}
+                        </div>
+                        <div className="text-text prose prose-invert max-w-none">
+                          <ReactMarkdown>{msg.content}</ReactMarkdown>
+                        </div>
                       </div>
-                      <div className="text-text">{msg.content}</div>
-                    </div>
-                  ))
+                    ))}
+                    <div ref={messagesEndRef} />
+                  </>
                 )}
               </div>
             </div>
@@ -87,10 +105,12 @@ export default function Home() {
         {/* Prompt Box */}
         <div className="px-8 pb-8 pt-4">
           <div className="max-w-3xl mx-auto">
-            <PromptBox
-              onSubmit={handleSubmit}
-              disabled={connectionStatus !== 'connected'}
-              onVoiceModeToggle={handleVoiceModeToggle}
+            <PromptInputBox
+              onSend={handleSubmit}
+              isLoading={connectionStatus !== 'connected'}
+              placeholder="Введите сообщение..."
+              onVoiceModeChange={handleVoiceModeChange}
+              onMicEnabledChange={handleMicEnabledChange}
             />
           </div>
         </div>
