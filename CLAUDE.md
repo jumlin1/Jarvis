@@ -76,19 +76,21 @@ frontend/
 ### Backend (FastAPI)
 
 ```
-backend/main.py — WebSocket endpoint
+backend/
+├── main.py — WebSocket endpoint (3KB)
+└── jarvis_bridge.py — Integration layer (537 LOC)
 ```
 
 - `GET /` — Health check
-- `WebSocket /ws` — Message streaming
-- **Current:** Echo server (integration with `jarvis_assistant.py` pending)
+- `WebSocket /ws` — Message streaming + tool execution
+- **Status:** ✅ Fully integrated with jarvis_assistant.py
 
 ### Python Core
 
-`jarvis_assistant.py` — Legacy monolith (929 lines)
+`jarvis_assistant.py` — Core logic (1012 lines)
 - OfficeManager, WeatherManager, CalendarManager
 - OmniRoute integration
-- Being migrated to FastAPI backend
+- ✅ Integrated with FastAPI via jarvis_bridge.py
 
 ## Development Commands
 
@@ -218,10 +220,10 @@ Available via PromptInputBox dropdown:
 - `.planning/phases/01-web-ui-interface/` — Phase 01 (complete)
 - `.planning/phases/02-pc-control-basics/` — Phase 02 (8 plans)
 
-**Status (2026-05-13):**
+**Status (2026-05-18):**
 - Phase 00 (Security): ✅ Complete
-- Phase 01 (Web UI): ✅ Complete + UAT verified
-- Phase 02 (PC Control): 🔄 Planning
+- Phase 01 (Web UI): ✅ Complete + Backend Integrated
+- Phase 02 (PC Control): 🔄 Planning (8 plans ready)
 
 **Next:** `/gsd-discuss-phase 02` or `/gsd-plan-phase 02`
 
@@ -243,25 +245,35 @@ Available via PromptInputBox dropdown:
 
 **CAVEMAN MODE:** Terse responses (drop articles/filler/pleasantries)
 
-## Recent Changes (2026-05-13)
+## Recent Changes (2026-05-18)
 
-**Session: UI Component Restoration**
-- ✅ Restored VoicePoweredOrb (14KB, WebGL)
-- ✅ Restored PromptInputBox (23KB, 9 models)
-- ✅ Restored Button (shadcn)
-- ✅ Updated page.tsx with new components
-- ✅ Restored .env.example
-- ✅ Enhanced Voice button: white bg, gradient, breathing
-- ✅ Enhanced "Текст" button: gradient, hover, slide-in
-- ✅ Removed emoji from "Текст"
+**Phase 01 Status:** ✅ Complete + Backend Integrated
+
+**Backend Integration (2026-05-14):**
+- ✅ Created `backend/jarvis_bridge.py` (537 LOC)
+- ✅ WebSocket streaming (stream/complete protocol)
+- ✅ Direct command shortcuts (weather, calendar)
+- ✅ Tool execution routing (Office, Weather, Calendar)
+- ✅ TOOL parsing fix (Word files with full content)
+- ✅ Conversation history (50 msg limit)
+- ✅ Model switching support
+
+**Frontend Fixes (2026-05-14 to 2026-05-18):**
+- ✅ Component name consistency (VoicePoweredOrb)
+- ✅ Duplicate message prevention
+- ✅ AI model IDs updated to match OmniRoute
+- ✅ Streaming message accumulation
 
 **Modified:**
-- `frontend/components/ui/voice-powered-orb.tsx` (created)
-- `frontend/components/ui/ai-prompt-box.tsx` (created)
-- `frontend/components/ui/button.tsx` (created)
-- `frontend/app/page.tsx` (updated)
-- `.env.example` (restored)
-- `CLAUDE.md` (this file)
+- `backend/jarvis_bridge.py` (created, 537 LOC)
+- `backend/main.py` (WebSocket integration)
+- `frontend/app/page.tsx` (streaming, deduplication)
+- `frontend/src/hooks/useJarvisSocket.ts` (streaming protocol)
+- `jarvis_assistant.py` (calendar formatting, +83 LOC → 1012 total)
+
+**Known Issues:**
+- ✅ OmniRoute 402 Payment Required — RESOLVED (2026-05-18)
+- Microphone visualization not reactive (enableVoiceControl closure)
 
 ## Obsidian Knowledge Vault
 
