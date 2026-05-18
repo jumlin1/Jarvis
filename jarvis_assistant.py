@@ -439,13 +439,17 @@ class CalendarManager:
             result = []
             for event in events:
                 start = event['start'].get('dateTime', event['start'].get('date'))
+                end = event['end'].get('dateTime', event['end'].get('date'))
                 start_dt = datetime.fromisoformat(start.replace('Z', '+00:00'))
+                end_dt = datetime.fromisoformat(end.replace('Z', '+00:00'))
                 # Convert to Moscow time using ZoneInfo
                 moscow_tz = ZoneInfo('Europe/Moscow')
-                local_dt = start_dt.astimezone(moscow_tz)
-                formatted_date = local_dt.strftime('%d.%m.%Y %H:%M')
+                local_start = start_dt.astimezone(moscow_tz)
+                local_end = end_dt.astimezone(moscow_tz)
+                formatted_date = local_start.strftime('%d.%m.%Y')
+                formatted_time = f"{local_start.strftime('%H:%M')}–{local_end.strftime('%H:%M')}"
                 summary = event.get('summary', 'Без названия')
-                result.append(f"{formatted_date} - {summary}")
+                result.append(f"- **{formatted_date} {formatted_time}** — {summary}")
 
             return '\n'.join(result)
 

@@ -53,72 +53,46 @@
 
 ---
 
-## Phase 1: Web Search Integration
+## Phase 1: Web UI Interface
 
-**Duration:** 1-2 days
+**Duration:** 2-3 days
 **Status:** Not started
 **Depends on:** Phase 0
 
 ### Objectives
-- Add web search capability
-- Enable AI to find information beyond training data
-- Provide source attribution
+- Replace CLI with a modern Web UI
+- Provide visual feedback for AI responses and actions
+- Display system monitoring and history
 
 ### Tasks
 
-#### 1.1: Setup Dependencies
-- [ ] Add `duckduckgo-search>=4.0.0` to requirements.txt
-- [ ] Add `beautifulsoup4>=4.12.0` to requirements.txt
-- [ ] Install dependencies: `pip install -r requirements.txt`
-- [ ] Test duckduckgo-search import
+#### 1.1: UI Setup & Scaffolding
+- [ ] Setup web framework (e.g. FastAPI / Flask for backend or Next.js / Vite)
+- [ ] Design system & CSS setup
 
-#### 1.2: Implement SearchManager
-- [ ] Create SearchManager class in jarvis_assistant.py
-- [ ] Implement `search(query: str, max_results: int = 5)` method
-- [ ] Implement result parsing (title, snippet, URL)
-- [ ] Implement caching (15-min TTL, 100 query limit)
-- [ ] Add error handling (rate limits, network failures)
-- [ ] Add logging (INFO for searches, ERROR for failures)
+#### 1.2: Core Interface Implementation
+- [ ] Chat window
+- [ ] Sidebars for history and state
+- [ ] Connect frontend to Jarvis backend (REST/WebSockets)
 
-#### 1.3: Integrate with AI
-- [ ] Update SYSTEM_PROMPT to include web_search tool
-- [ ] Add tool call parsing for web_search
-- [ ] Add SearchManager to JarvisAssistant
-- [ ] Implement tool execution routing
-- [ ] Format search results for AI consumption
-- [ ] Test automatic search trigger
-- [ ] Test explicit search command
-
-#### 1.4: Testing
-- [ ] Write unit tests for SearchManager
-- [ ] Mock duckduckgo-search API
-- [ ] Test caching behavior
-- [ ] Test error handling (rate limits, network failures)
-- [ ] Test integration with AI (end-to-end)
-
-#### 1.5: Documentation
-- [ ] Update README.md with search feature
-- [ ] Add search examples to README
-- [ ] Document search limitations (rate limits, result quality)
+#### 1.3: Visual Polish & Testing
+- [ ] Responsive design
+- [ ] Error states and loading indicators
 
 ### Deliverables
-- SearchManager class (100-150 LOC)
-- Unit tests (50-80 LOC)
-- Updated SYSTEM_PROMPT
-- Updated README.md
+- Web Server / API layer
+- Frontend application
+- Updated README
 
 ### Success Criteria
-- [ ] AI automatically searches when needed
-- [ ] User can explicitly request search
-- [ ] Search results include sources (URLs)
-- [ ] Caching reduces API calls
-- [ ] 80%+ test coverage for SearchManager
-- [ ] No regressions in existing features
+- [ ] User can interact with Jarvis exclusively via Web UI
+- [ ] Web UI is responsive and fast
+- [ ] Chat history is preserved and displayed
 
 ### Risks
-- Rate limiting from DuckDuckGo (mitigation: caching, exponential backoff)
-- Low-quality results (mitigation: fetch 10 results, let AI filter)
-- Network failures (mitigation: retry logic, graceful error messages)
+- High complexity in frontend/backend integration
+- WebSockets overhead
+
 
 ---
 
@@ -407,7 +381,7 @@
 | Phase | Duration | Start | End | Status |
 |-------|----------|-------|-----|--------|
 | Phase 0: Security | 1-2 hours | Day 1 | Day 1 | Not started |
-| Phase 1: Search | 1-2 days | Day 1 | Day 2-3 | Not started |
+| Phase 1: Web UI | 2-3 days | Day 1 | Day 3 | Not started |
 | Phase 2: PC Control Basics | 2-3 days | Day 3 | Day 5-6 | Not started |
 | Phase 3: PC Control Advanced | 1-2 days | Day 6 | Day 7-8 | Not started |
 | Phase 4: Testing & Polish | 1 day | Day 8 | Day 8 | Not started |
