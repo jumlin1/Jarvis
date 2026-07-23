@@ -359,15 +359,15 @@ const PromptInputAction: React.FC<PromptInputActionProps> = ({
 
 // AI Models list
 const AI_MODELS = [
-  { id: "gemini/gemini-3-flash-preview", name: "Gemini 3 Flash Preview" },
-  { id: "gemini/gemini-3.1-pro-preview", name: "Gemini 3.1 Pro Preview" },
-  { id: "kr/claude-sonnet-4.5", name: "Claude Sonnet 4.5" },
-  { id: "kr/claude-haiku-4.5", name: "Claude Haiku 4.5" },
-  { id: "gemini/gemini-2.5-flash", name: "Gemini 2.5 Flash" },
-  { id: "gemini/gemini-2.5-pro", name: "Gemini 2.5 Pro" },
-  { id: "qoder/deepseek-v3", name: "DeepSeek V3" },
-  { id: "qoder/deepseek-r1", name: "DeepSeek R1" },
-  { id: "qoder/qwen3-max", name: "Qwen 3 Max" },
+  { id: "antigravity/gemini-3-flash-preview", name: "antigravity/gemini-3-flash-preview" },
+  { id: "antigravity/gemini-3.1-pro-low", name: "antigravity/gemini-3.1-pro-low" },
+  { id: "antigravity/claude-sonnet-4-6", name: "antigravity/claude-sonnet-4-6" },
+  { id: "antigravity/claude-opus-4-6-thinking", name: "antigravity/claude-opus-4-6-thinking" },
+  { id: "gemini/gemini-2.5-flash", name: "gemini/gemini-2.5-flash" },
+  { id: "kr/claude-sonnet-4.5", name: "kr/claude-sonnet-4.5" },
+  { id: "kr/claude-haiku-4.5", name: "kr/claude-haiku-4.5" },
+  { id: "gemini/gemini-2.5-flash-lite", name: "gemini/gemini-2.5-flash-lite" },
+  { id: "gemini/gemini-3.1-flash-lite", name: "gemini/gemini-3.1-flash-lite" },
 ];
 
 // Main PromptInputBox Component

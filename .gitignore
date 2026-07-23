@@ -26,3 +26,24 @@ jarvis_workspace/
 # OS
 .DS_Store
 Thumbs.db
+
+# Obsidian
+.obsidian/
+00-home/
+knowledge/
+sessions/
+atlas/
+documents/
+
+# GSD
+.planning/
+.agent/
+.claude/
+
+# Design
+design-system/
+
+# Misc
+scratch_test/
+Tauri.md
+image.png

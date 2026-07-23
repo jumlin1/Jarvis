@@ -271,13 +271,9 @@ Available via PromptInputBox dropdown:
 - `frontend/src/hooks/useJarvisSocket.ts` (streaming protocol)
 - `jarvis_assistant.py` (calendar formatting, +83 LOC → 1012 total)
 
-**Known Issues:**
-- ✅ OmniRoute 402 Payment Required — RESOLVED (2026-05-18)
-- Microphone visualization not reactive (enableVoiceControl closure)
-
 ## Obsidian Knowledge Vault
 
-**Location:** `D:\Obsidian_Memory\Jarvis`
+**Location:** `"D:\Obsidian_Memory\Jarvis_obsi"`
 
 **On session start:**
 - Read `00-home/index.md` + `текущие приоритеты.md`
